@@ -1,0 +1,111 @@
+export type RGB = [number, number, number]
+type Lab = [number, number, number]
+export interface Cor { codigo: string; nome: string; hex: string }
+
+/**
+ * Sistema MARD 221. Valores reunidos pela comunidade (não medidos nos beads):
+ * craft-color-codes, de MakeBead (https://makebead.com), CC BY 4.0.
+ */
+const TABELA = 'A1:FAF4C8 A2:FFFFD5 A3:FEFF8B A4:FBED56 A5:F4D738 A6:FEAC4C A7:FE8B4C A8:FFDA45 A9:FF995B A10:F77C31 A11:FFDD99 A12:FE9F72 A13:FFC365 A14:FD543D A15:FFF365 A16:FFFF9F A17:FFE36E A18:FEBE7D A19:FD7C72 A20:FFD568 A21:FFE395 A22:F4F57D A23:E6C9B7 A24:F7F8A2 A25:FFD67D A26:FFC830 B1:E6EE31 B2:63F347 B3:9EF780 B4:5DE035 B5:35E352 B6:65E2A6 B7:3DAF80 B8:1C9C4F B9:27523A B10:95D3C2 B11:5D722A B12:166F41 B13:CAEB7B B14:ADE946 B15:2E5132 B16:C5ED9C B17:9BB13A B18:E6EE49 B19:24B88C B20:C2F0CC B21:156A6B B22:0B3C43 B23:303A21 B24:EEFCA5 B25:4E846D B26:8D7A35 B27:CCE1AF B28:9EE5B9 B29:C5E254 B30:E2FCB1 B31:B0E792 B32:9CAB5A C1:E8FFE7 C2:A9F9FC C3:A0E2FB C4:41CCFF C5:01ACEB C6:50AAF0 C7:3677D2 C8:0F54C0 C9:324BCA C10:3EBCE2 C11:28DDDE C12:1C334D C13:CDE8FF C14:D5FDFF C15:22C4C6 C16:1557A8 C17:04D1F6 C18:1D3344 C19:1887A2 C20:176DAF C21:BEDDFF C22:67B4BE C23:C8E2FF C24:7CC4FF C25:A9E5E5 C26:3CAED8 C27:D3DFFA C28:BBCFED C29:34488E D1:AEB4F2 D2:858EDD D3:2F54AF D4:182A84 D5:B843C5 D6:AC7BDE D7:8854B3 D8:E2D3FF D9:D5B9F8 D10:361851 D11:B9BAE1 D12:DE9AD4 D13:B90095 D14:8B279B D15:2F1F90 D16:E3E1EE D17:C4D4F6 D18:A45EC7 D19:D8C3D7 D20:9C32B2 D21:9A009B D22:333A95 D23:EBDAFC D24:7786E5 D25:494FC7 D26:DFC2F8 E1:FDD3CC E2:FEC0DF E3:FFB7E7 E4:E8649E E5:F551A2 E6:F13D74 E7:C63478 E8:FFDBE9 E9:E970CC E10:D33793 E11:FCDDD2 E12:F78FC3 E13:B5006D E14:FFD1BA E15:F8C7C9 E16:FFF3EB E17:FFE2EA E18:FFC7DB E19:FEBAD5 E20:D8C7D1 E21:BD9DA1 E22:B785A1 E23:937A8D E24:E1BCE8 F1:FD957B F2:FC3D46 F3:F74941 F4:FC283C F5:E7002F F6:943630 F7:971937 F8:BC0028 F9:E2677A F10:8A4526 F11:5A2121 F12:FD4E6A F13:F35744 F14:FFA9AD F15:D30022 F16:FEC2A6 F17:E69C79 F18:D37C46 F19:C1444A F20:CD9391 F21:F7B4C6 F22:FDC0D0 F23:F67E66 F24:E698AA F25:E54B4F G1:FFE2CE G2:FFC4AA G3:F4C3A5 G4:E1B383 G5:EDB045 G6:E99C17 G7:9D5B3E G8:753832 G9:E6B483 G10:D98C39 G11:E0C593 G12:FFC890 G13:B7714A G14:8D614C G15:FCF9E0 G16:F2D9BA G17:78524B G18:FFE4CC G19:E07935 G20:A94023 G21:B88558 H1:FDFBFF H2:FEFFFF H3:B6B1BA H4:89858C H5:48464E H6:2F2B2F H7:000000 H8:E7D6DB H9:EDEDED H10:EEE9EA H11:CECDD5 H12:FFF5ED H13:F5ECD2 H14:CFD7D3 H15:98A6A8 H16:1D1414 H17:F1EDED H18:FFFDF0 H19:F6EFE2 H20:949FA3 H21:FFFBE1 H22:CACAD4 H23:9A9D94 M1:BCC6B8 M2:8AA386 M3:697D80 M4:E3D2BC M5:D0CCAA M6:B0A782 M7:B4A497 M8:B38281 M9:A58767 M10:C5B2BC M11:9F7594 M12:644749 M13:D19066 M14:C77362 M15:757D78'
+
+const NOMES: [string, string][] = [
+  ['Branco','#F4F4F0'],['Creme','#F3E3B5'],['Amarelo','#F7D117'],['Laranja','#EE7B22'],['Vermelho','#C4202F'],['Vinho','#7E1F35'],
+  ['Rosa claro','#F6B8C8'],['Rosa','#E45C93'],['Pêssego','#F5C19D'],['Bege','#D9B68A'],['Caramelo','#B8742F'],['Marrom','#6B3F25'],
+  ['Marrom escuro','#3F271C'],['Lilás','#B79BD6'],['Roxo','#6B3C97'],['Azul bebê','#A9D3F0'],['Azul claro','#4FA8E0'],['Azul','#1C5BB5'],
+  ['Azul marinho','#1B2A5A'],['Turquesa','#1FAFB0'],['Verde menta','#A8E0C0'],['Verde claro','#8CCB3F'],['Verde','#1E8C4A'],
+  ['Verde escuro','#1F4D35'],['Cinza claro','#C3C6CB'],['Cinza','#84888F'],['Cinza escuro','#4A4D53'],['Preto','#17171A'],['Azul royal','#1F35D6'],
+]
+
+export const hexParaRgb = (h: string): RGB => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) as RGB
+
+export function lab([r, g, b]: RGB): Lab {
+  const f = (v: number) => { v /= 255; return v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92 }
+  r = f(r); g = f(g); b = f(b)
+  const t = (v: number) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116)
+  const x = t((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047)
+  const y = t(r * 0.2126 + g * 0.7152 + b * 0.0722)
+  const z = t((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883)
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
+}
+
+/** Diferença entre duas cores como o olho percebe (CIEDE2000, ao quadrado). */
+export function distancia([L1, a1, b1]: Lab, [L2, a2, b2]: Lab): number {
+  const R = Math.PI / 180
+  const C = (Math.hypot(a1, b1) + Math.hypot(a2, b2)) / 2
+  const G = 0.5 * (1 - Math.sqrt(C ** 7 / (C ** 7 + 25 ** 7)))
+  const x1 = a1 * (1 + G), x2 = a2 * (1 + G)
+  const C1 = Math.hypot(x1, b1), C2 = Math.hypot(x2, b2)
+  const h = (y: number, x: number) => (Math.atan2(y, x) / R + 360) % 360
+  const h1 = h(b1, x1), h2 = h(b2, x2)
+  let dh = h2 - h1, hm = h1 + h2
+  if (C1 * C2 === 0) dh = 0
+  else {
+    if (dh > 180) dh -= 360
+    if (dh < -180) dh += 360
+    if (Math.abs(h1 - h2) > 180) hm += hm < 360 ? 360 : -360
+    hm /= 2
+  }
+  const dL = L2 - L1, dC = C2 - C1, dH = 2 * Math.sqrt(C1 * C2) * Math.sin((dh * R) / 2)
+  const Lm = (L1 + L2) / 2, Cm = (C1 + C2) / 2
+  const T = 1 - 0.17 * Math.cos((hm - 30) * R) + 0.24 * Math.cos(2 * hm * R) + 0.32 * Math.cos((3 * hm + 6) * R) - 0.2 * Math.cos((4 * hm - 63) * R)
+  const SL = 1 + (0.015 * (Lm - 50) ** 2) / Math.sqrt(20 + (Lm - 50) ** 2)
+  const SC = 1 + 0.045 * Cm, SH = 1 + 0.015 * Cm * T
+  const RT = -2 * Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7)) * Math.sin(60 * R * Math.exp(-(((hm - 275) / 25) ** 2)))
+  return (dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH)
+}
+
+const nomesLab = NOMES.map(([, hex]) => lab(hexParaRgb(hex)))
+function nomeDe(hex: string) {
+  const l = lab(hexParaRgb(hex))
+  let melhor = 0
+  nomesLab.forEach((n, i) => { if (distancia(l, n) < distancia(l, nomesLab[melhor])) melhor = i })
+  return NOMES[melhor][0]
+}
+
+export const CORES: Cor[] = TABELA.split(' ').map(item => {
+  const [codigo, h] = item.split(':')
+  return { codigo, hex: '#' + h, nome: nomeDe('#' + h) }
+})
+const coresLab = CORES.map(c => lab(hexParaRgb(c.hex)))
+
+export const rotulo = (i: number) => `${CORES[i].codigo} · ${CORES[i].nome}`
+export const textoClaro = (i: number) => coresLab[i][0] <= 58
+
+/** Índice da cor da tabela mais parecida, entre as permitidas. */
+export function maisProxima(rgb: RGB, permitidas: number[]): number {
+  const l = lab(rgb)
+  let melhor = permitidas[0], menor = Infinity
+  for (const i of permitidas) {
+    const d = distancia(l, coresLab[i])
+    if (d < menor) { menor = d; melhor = i }
+  }
+  return melhor
+}
+
+/** Passou do máximo: junta as duas cores mais parecidas, assim uma cor diferente não some. */
+export function limitarCores(celulas: number[], max: number): number[] {
+  const conta = new Map<number, number>()
+  for (const v of celulas) if (v >= 0) conta.set(v, (conta.get(v) ?? 0) + 1)
+  const troca = new Map<number, number>()
+  while (conta.size > Math.max(2, max)) {
+    const usadas = [...conta.keys()]
+    let a = usadas[0], b = usadas[1], menor = Infinity
+    for (let i = 0; i < usadas.length; i++)
+      for (let j = i + 1; j < usadas.length; j++) {
+        const d = distancia(coresLab[usadas[i]], coresLab[usadas[j]])
+        if (d < menor) { menor = d; a = usadas[i]; b = usadas[j] }
+      }
+    if (conta.get(a)! < conta.get(b)!) [a, b] = [b, a]
+    conta.set(a, conta.get(a)! + conta.get(b)!)
+    conta.delete(b)
+    troca.set(b, a)
+  }
+  return celulas.map(v => { while (troca.has(v)) v = troca.get(v)!; return v })
+}
+
+/** [índice da cor, quantidade], da mais usada para a menos usada. */
+export function contarCores(celulas: number[]): [number, number][] {
+  const conta = new Map<number, number>()
+  for (const v of celulas) if (v >= 0) conta.set(v, (conta.get(v) ?? 0) + 1)
+  return [...conta].sort((a, b) => b[1] - a[1])
+}
