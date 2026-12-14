@@ -7,7 +7,7 @@ React + TypeScript + Vite. Sem login, sem cadastro, sem pagamento e sem servidor
 - Foto em molde: transforma foto ou desenho em molde, grátis e sem limite.
 - Minhas peças e Estoque: ficam salvos só neste navegador (se limpar os dados do navegador, somem).
 - Modo montagem, PDF em tamanho real, cartão de venda, nome personalizado.
-- Níveis, XP e missões, guardados neste navegador.
+- Missão com passo a passo (sem níveis), guardada neste navegador.
 - Exemplos prontos, passo a passo na primeira visita, imagem do molde para compartilhar e botão **Quero esta peça**, que leva o molde para a conversa da Toca Pixel no Instagram.
 
 Para trocar o nome: `src/config.ts` e o `<title>` do `index.html`.

@@ -4,7 +4,7 @@ const PASSOS = [
   ['Envie', 'Escolha uma imagem, cole com Ctrl+V ou toque num dos exemplos. Na aba Foto, uma foto vira molde.'],
   ['Ajuste', 'Mude o tamanho, o tipo de bead e as cores. Toque num quadradinho do molde para pintar de outra cor.'],
   ['Baixe', 'Baixe o molde em PNG, ou o PDF em tamanho real, e veja quantos beads de cada cor você vai precisar.'],
-  ['Monte', 'Abra o Modo montagem: uma cor por vez, placa por placa. Ganhe XP a cada passo.'],
+  ['Monte', 'Abra o Modo montagem: uma cor por vez, placa por placa. Siga a missão para não se perder.'],
 ]
 const CHAVE = 'hama:tutorial-visto'
 

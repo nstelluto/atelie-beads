@@ -3,7 +3,6 @@ import CriarNome from './components/CriarNome'
 import Rodape from './components/Rodape'
 import tocaLogo from './assets/toca-logo.png?inline'
 import Avisos from './components/Avisos'
-import Hud from './components/Hud'
 import Missao from './components/Missao'
 import Tutorial from './components/Tutorial'
 import { LOJA_NOME, LOJA_URL, NOME_APP } from './config'
@@ -41,7 +40,6 @@ export default function App() {
             <img src={tocaLogo} alt={`Logo ${LOJA_NOME}`} width={44} height={44} />
             <span>{NOME_APP}<small>por {LOJA_NOME}</small></span>
           </div>
-          <Hud />
           <a className="loja" href={LOJA_URL} target="_blank" rel="noopener">Loja <span aria-hidden>↗</span><span className="so-tela-grande"> {LOJA_NOME}</span></a>
           <nav>
             {ABAS.map(a => <button key={a} aria-pressed={aba === a} onClick={() => ir(a)}>{a}</button>)}
