@@ -2,7 +2,6 @@ import { ganhar } from '../jogo'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Campo from '../components/Campo'
 import UploadImagem, { type Recorte } from '../components/UploadImagem'
-import { DEMONSTRACAO, pontosDeTeste, situacao, usarPonto } from '../dados/pontos'
 import type { Peca } from '../dados/tipos'
 import { separarAssunto, type Mascara } from '../ia/fundo'
 import { CORES, contarCores, rotulo, distancia, hexParaRgb, lab } from '../lib/cores'
@@ -13,7 +12,7 @@ import { colocarOlhos, type Olho, type TamanhoOlho } from '../lib/olhos'
 import { branquear } from '../lib/brancos'
 import cascataDeGato from '../ia/rosto-de-gato.json'
 import { detalhesDoGato, detectarRosto, type Cascata } from '../lib/gato'
-import { impressaoDigital, lerPixels } from '../lib/pixels'
+import { lerPixels } from '../lib/pixels'
 import { cm, numero, placa, type Bead } from '../lib/preco'
 import { useLocal } from '../useLocal'
 
@@ -86,18 +85,13 @@ function AntesDepois({ molde, pixels, aoTocar, semDetalhes }: { molde: MoldeFoto
   )
 }
 
-/** `teste`: sem login, não consulta nem gasta pontos. */
-export default function Foto({ abrir, teste }: { abrir: (p: Peca) => void; teste: boolean }) {
+export default function Foto({ abrir }: { abrir: (p: Peca) => void }) {
   const [imagem, setImagem] = useState<HTMLImageElement | null>(null)
-  const [codigo, setCodigo] = useState<string | null>(null)
   const [recorte, setRecorte] = useState<Recorte | null>(null)
   const [bead, setBead] = useLocal<Bead>('hama:bead-foto', '5')
   const [a, setA] = useState<Ajustes>(PADRAO)
   const [desligadas] = useLocal<number[]>('hama:desligadas', [])
   const [soMinhas, setSoMinhas] = useState(false)
-  const [saldo, setSaldo] = useState<number | null>(null)
-  const [liberada, setLiberada] = useState(false)
-  const [gerando, setGerando] = useState(false)
   const [aviso, setAviso] = useState('')
   const pedido = useRef(0)
   // desligado por padrão: a IA pode confundir cabelo, pelo ou pétalas com o fundo
@@ -106,7 +100,6 @@ export default function Foto({ abrir, teste }: { abrir: (p: Peca) => void; teste
   const resultado = useRef<HTMLElement>(null)
 
   const mensagem = (e: unknown) => setAviso(e instanceof Error ? e.message : 'Algo deu errado.')
-  useEffect(() => { if (!teste) situacao(null).then(s => setSaldo(s.saldo), mensagem) }, [teste])
 
   const inteira = useMemo(() => imagem && lerPixels(imagem, recorte), [imagem, recorte])
   // recortada antes da IA: ela olha só o pedaço escolhido
@@ -128,12 +121,12 @@ export default function Foto({ abrir, teste }: { abrir: (p: Peca) => void; teste
   // null = o app decide (ligado quando acha um gato)
   const [brancos, setBrancos] = useState<boolean | null>(null)
   const [desenhando, setDesenhando] = useState<'olho' | 'focinho'>('olho')
-  const peca = useMemo(() => (liberada && inteira ? lerPecaDeBeads(inteira) : null), [liberada, inteira])
+  const peca = useMemo(() => (inteira ? lerPecaDeBeads(inteira) : null), [inteira])
   const lendoPeca = !!peca && !comoFoto
   const [daIA, setDaIA] = useState<{ de: HTMLCanvasElement; m: Mascara } | null>(null)
 
   useEffect(() => {
-    if (!liberada || lendoPeca || !semFundo || !recortada || daIA?.de === recortada) return
+    if (lendoPeca || !semFundo || !recortada || daIA?.de === recortada) return
     let vale = true
     setPensando(true)
     separarAssunto(recortada).then(
@@ -141,7 +134,7 @@ export default function Foto({ abrir, teste }: { abrir: (p: Peca) => void; teste
       () => { if (vale) { setSemFundo(false); setAviso('Não consegui usar a IA de fundo neste aparelho. O molde saiu com o fundo.') } },
     ).finally(() => { if (vale) setPensando(false) })
     return () => { vale = false; setPensando(false) }
-  }, [liberada, lendoPeca, semFundo, recortada, daIA])
+  }, [lendoPeca, semFundo, recortada, daIA])
 
   const pixels = useMemo(() => {
     if (!inteira || !semFundo || daIA?.de !== recortada) return inteira
@@ -153,19 +146,18 @@ export default function Foto({ abrir, teste }: { abrir: (p: Peca) => void; teste
     const todas = CORES.map((_, i) => i)
     return { ...a, permitidas: soMinhas ? todas.filter(i => !desligadas.includes(i)) : todas }
   }, [a, soMinhas, desligadas])
-  // o molde só é calculado para fotos já liberadas
   // gato de frente: o app acha sozinho o rosto, os olhos e o nariz
   const gato = useMemo(() => {
-    if (!liberada || !inteira || lendoPeca) return null
+    if (!inteira || lendoPeca) return null
     const rosto = detectarRosto(inteira, cascataDeGato as Cascata)
     return rosto && { rosto, ...detalhesDoGato(inteira, rosto) }
-  }, [liberada, inteira, lendoPeca])
+  }, [inteira, lendoPeca])
   const branqueando = brancos ?? !!gato
   const semOlhos = useMemo(() => {
-    if (!liberada || !pixels) return null
+    if (!pixels) return null
     if (peca && !comoFoto) return moldeDaPeca(peca, opcoes.permitidas, opcoes.fundo)
     return pensando ? null : fotoParaMolde(branqueando ? branquear(pixels) : pixels, opcoes)
-  }, [liberada, pixels, opcoes, pensando, peca, comoFoto, branqueando])
+  }, [pixels, opcoes, pensando, peca, comoFoto, branqueando])
   const automaticos = useMemo<Olho[]>(() => {
     if (!gato || !semOlhos || !usarAuto) return []
     const q = semOlhos.quadro
@@ -188,11 +180,8 @@ export default function Foto({ abrir, teste }: { abrir: (p: Peca) => void; teste
     img.onload = async () => {
       URL.revokeObjectURL(url)
       try {
-        const foto = await impressaoDigital(arquivo)
-        const s = teste ? { saldo: 0, liberada: true } : await situacao(foto)
         if (vez !== pedido.current) return // já escolheram outra
         setImagem(img)
-        setCodigo(foto)
         setRecorte(null)
         setA(PADRAO)
         setSemFundo(false)
@@ -204,27 +193,14 @@ export default function Foto({ abrir, teste }: { abrir: (p: Peca) => void; teste
         setTamanhoOlho(null)
         setIris(null)
         setDaIA(null)
-        setSaldo(s.saldo)
-        setLiberada(s.liberada)
-        setAviso(!teste && s.liberada ? 'Você já usou um ponto nesta foto: pode ajustar à vontade.' : '')
+        setAviso('')
+        ganhar('foto')
+        // no celular o resultado fica abaixo dos ajustes: leva até ele
+        if (window.matchMedia('(max-width: 820px)').matches) setTimeout(() => resultado.current?.scrollIntoView({ behavior: 'smooth' }), 300)
       } catch (e) { mensagem(e) }
     }
     img.onerror = () => setAviso('Não consegui abrir esse arquivo. Tente PNG ou JPG.')
     img.src = url
-  }
-
-  async function gerar() {
-    if (!pixels || !codigo || gerando) return
-    setGerando(true)
-    setAviso('')
-    try {
-      fotoParaMolde(pixels, opcoes) // se der erro aqui, nenhum ponto é gasto
-      setSaldo(await usarPonto(codigo))
-      setLiberada(true)
-      ganhar('foto')
-      // no celular o resultado fica abaixo dos ajustes: leva até ele
-      if (window.matchMedia('(max-width: 820px)').matches) setTimeout(() => resultado.current?.scrollIntoView({ behavior: 'smooth' }), 50)
-    } catch (e) { mensagem(e) } finally { setGerando(false) }
   }
 
   const mudar = <K extends keyof Ajustes>(k: K, v: Ajustes[K]) => setA(x => ({ ...x, [k]: v }))
@@ -237,40 +213,17 @@ export default function Foto({ abrir, teste }: { abrir: (p: Peca) => void; teste
 
   return (
     <div className="pilha">
-      {teste ? (
-        <section className="card pilha">
-          <h2>Foto em molde</h2>
-          <p className="mut">Modo de teste: sem login e sem gastar pontos.</p>
-        </section>
-      ) : (
-        <section className="card pilha">
-          <div className="saldo">
-            <h2>Foto em molde</h2>
-            <b role="status">{saldo === null ? '…' : `${saldo} ${saldo === 1 ? 'ponto' : 'pontos'}`}</b>
-          </div>
-          <p className="mut">Cada foto nova usa 1 ponto. Ajustar tamanho, cores ou recorte da mesma foto não gasta outro.</p>
-          <details open={saldo === 0}>
-            <summary>Comprar pontos</summary>
-            <div className="pilha">
-              <div className="linha">{[10, 30, 100].map(n => <button key={n} disabled>{n} pontos · preço a definir</button>)}</div>
-              <p className="mut">O pagamento ainda não está ligado.</p>
-              {DEMONSTRACAO && <button onClick={() => { try { setSaldo(pontosDeTeste()) } catch (e) { mensagem(e) } }}>Ganhar 4 pontos de teste (só demonstração)</button>}
-            </div>
-          </details>
-        </section>
-      )}
+      <section className="card pilha">
+        <h2>Foto em molde</h2>
+        <p className="mut">Escolha uma foto, recorte o que importa e ajuste. É grátis e sem limite: tudo acontece no seu aparelho.</p>
+      </section>
 
       <div className="topo">
         <section className="card pilha controles">
           <UploadImagem imagem={imagem} recorte={recorte} aoEscolher={escolher} aoRecortar={r => { setRecorte(r); setOlhos([]) }} />
-          {imagem && !liberada && (
-            <>
-              <p className="mut">Dica: use uma foto nítida, bem iluminada, e recorte bem perto do que importa.</p>
-              <button className="pri" disabled={gerando || !saldo} onClick={() => void gerar()}>{gerando ? 'Gerando…' : 'Gerar molde (usa 1 ponto)'}</button>
-            </>
-          )}
+          {imagem && <p className="mut">Dica: use uma foto nítida, bem iluminada, e recorte bem perto do que importa.</p>}
           <p className="mut" role="status">{aviso}</p>
-          {liberada && imagem && (
+          {imagem && (
             <>
               <div className="linha">
                 {(['2.6', '5'] as const).map(b => <button key={b} aria-pressed={bead === b} onClick={() => setBead(b)}>{b === '5' ? 'Midi 5 mm' : 'Mini 2,6 mm'}</button>)}
@@ -326,7 +279,7 @@ export default function Foto({ abrir, teste }: { abrir: (p: Peca) => void; teste
         </section>
 
         <section className="card pilha" ref={resultado}>
-          {!molde || !inteira ? <p className="mut" role="status">{pensando ? 'A IA está separando o assunto do fundo… na primeira vez pode demorar um pouco.' : imagem ? 'Gere o molde para ver o resultado.' : 'Envie uma foto: do seu pet, de uma pessoa, de um desenho, do que quiser.'}</p> : (
+          {!molde || !inteira ? <p className="mut" role="status">{pensando ? 'A IA está separando o assunto do fundo… na primeira vez pode demorar um pouco.' : imagem ? 'Preparando o molde…' : 'Envie uma foto: do seu pet, de uma pessoa, de um desenho, do que quiser.'}</p> : (
             <>
               <div className="resumo">
                 <div><span>Tamanho</span><b>{numero(cm(molde.largura, bead))} × {numero(cm(molde.altura, bead))} cm</b></div>

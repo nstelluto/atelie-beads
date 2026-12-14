@@ -12,7 +12,6 @@ interface Props {
   destaque: number
   aoDestacar: (cor: number) => void
   aoTrocar: (de: number, para: number) => void
-  temEstoque: boolean
 }
 
 function mediaLida(cor: number, celulas: number[], lidas: (RGB | null)[]) {
@@ -26,10 +25,6 @@ function mediaLida(cor: number, celulas: number[], lidas: (RGB | null)[]) {
 }
 
 export default function ListaCores(p: Props) {
-  return p.temEstoque ? <ComEstoque {...p} /> : <Tabela {...p} saldo={null} />
-}
-
-function ComEstoque(p: Props) {
   const { itens } = useTabela('estoque')
   return <Tabela {...p} saldo={new Map(itens.filter(i => i.bead === p.bead).map(i => [i.codigo, i.quantidade]))} />
 }

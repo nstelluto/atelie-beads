@@ -7,7 +7,7 @@ import ListaCores from '../components/ListaCores'
 import Molde from '../components/Molde'
 import PainelPreco from '../components/PainelPreco'
 import UploadImagem, { type Recorte } from '../components/UploadImagem'
-import { apagarImagem, comprimir, enviarImagem, urlImagem } from '../dados/imagens'
+import { comprimir } from '../dados/imagens'
 import { salvar } from '../dados/repositorio'
 import type { Peca } from '../dados/tipos'
 import { lerPixels } from '../lib/pixels'
@@ -23,18 +23,7 @@ import { useLocal } from '../useLocal'
 
 type Imagem = HTMLImageElement | HTMLCanvasElement
 
-/** Lê uma imagem já salva para poder gravar uma cópia. */
-function copiar(url: string): Promise<string> {
-  return new Promise((ok, erro) => {
-    const img = new Image()
-    img.crossOrigin = 'anonymous'
-    img.onload = () => ok(comprimir(img))
-    img.onerror = () => erro(new Error('Não consegui ler a imagem salva.'))
-    img.src = url
-  })
-}
-
-export default function Calculadora({ aberta, logado, pedirLogin }: { aberta: Peca | null; logado: boolean; pedirLogin: () => void }) {
+export default function Calculadora({ aberta }: { aberta: Peca | null }) {
   const [imagem, setImagem] = useState<Imagem | null>(() => exemplo())
   const [nomeImagem, setNomeImagem] = useState('Exemplo: um morango. Envie sua imagem para substituir.')
   const [recorte, setRecorte] = useState<Recorte | null>(null)
@@ -121,12 +110,8 @@ export default function Calculadora({ aberta, logado, pedirLogin }: { aberta: Pe
     setGuardando(true)
     let nova: string | null = null
     try {
-      // cada peça salva tem o seu próprio arquivo de imagem
-      if (imagem) nova = await enviarImagem(comprimir(imagem, recorte))
-      else if (fotoOrigem) {
-        const url = await urlImagem(fotoOrigem)
-        if (url) nova = await enviarImagem(await copiar(url))
-      }
+      if (imagem) nova = comprimir(imagem, recorte)
+      else if (fotoOrigem) nova = fotoOrigem
       await salvar('pecas', {
         nome: nome.trim().slice(0, 80) || 'Sem nome', bead, largura: base.largura, altura: base.altura, celulas, total,
         preco: Math.round(preco * 100) / 100, etiquetas: lerEtiquetas(etiquetas), imagem: nova,
@@ -134,7 +119,6 @@ export default function Calculadora({ aberta, logado, pedirLogin }: { aberta: Pe
       setAviso('Peça salva em “Minhas peças”.')
       ganhar('salvar')
     } catch (e) {
-      if (nova) await apagarImagem(nova).catch(() => {})
       setAviso(e instanceof Error ? e.message : 'Não foi possível salvar.')
     } finally {
       setGuardando(false)
@@ -209,15 +193,12 @@ export default function Calculadora({ aberta, logado, pedirLogin }: { aberta: Pe
             aoEditar={(k, cor, mesmoTraco) => mudarCelulas(c => c.map((v, i) => (i === k ? cor : v)), mesmoTraco)}
             podeDesfazer={edicao?.base === base && edicao.passado.length > 0} aoDesfazer={voltar} />}
           {total > 0 && <button className="pri montar" onClick={() => { setMontando(0); ganhar('montar') }}>Modo montagem</button>}
-          {!logado && <button onClick={pedirLogin}>Entre ou cadastre-se para salvar esta peça</button>}
-          {logado && (
-            <div className="linha">
-              <input aria-label="Nome da peça" placeholder="Nome da peça" value={nome} onChange={e => setNome(e.target.value)} />
-              <input aria-label="Etiquetas" placeholder="Etiquetas: fruta, chaveiro" value={etiquetas} onChange={e => setEtiquetas(e.target.value)} />
-              <button disabled={guardando} onClick={() => void guardar()}>{guardando ? 'Salvando…' : 'Salvar peça'}</button>
-              <span className="mut" role="status">{aviso}</span>
-            </div>
-          )}
+          <div className="linha">
+            <input aria-label="Nome da peça" placeholder="Nome da peça" value={nome} onChange={e => setNome(e.target.value)} />
+            <input aria-label="Etiquetas" placeholder="Etiquetas: fruta, chaveiro" value={etiquetas} onChange={e => setEtiquetas(e.target.value)} />
+            <button disabled={guardando} onClick={() => void guardar()}>{guardando ? 'Salvando…' : 'Salvar peça'}</button>
+            <span className="mut" role="status">{aviso}</span>
+          </div>
         </section>
       </div>
 
@@ -225,10 +206,10 @@ export default function Calculadora({ aberta, logado, pedirLogin }: { aberta: Pe
 
       {base && total > 0 && <CartaoVenda molde={{ largura, altura, celulas }} bead={bead} nome={nome} preco={preco} />}
 
-      {base && montando !== null && <Montagem largura={largura} altura={altura} celulas={celulas} bead={bead} placaInicial={montando} logado={logado} fechar={fecharMontagem} />}
+      {base && montando !== null && <Montagem largura={largura} altura={altura} celulas={celulas} bead={bead} placaInicial={montando} fechar={fecharMontagem} />}
 
       <ListaCores celulas={celulas} lidas={base?.lidas ?? []} bead={bead} pecas={pecas} custos={custos[bead]} destaque={destaque}
-        temEstoque={logado} aoDestacar={setDestaque}
+        aoDestacar={setDestaque}
         aoTrocar={(de, para) => { mudarCelulas(c => c.map(v => (v === de ? para : v))); setDestaque(-1) }} />
 
       <PainelPreco celulas={celulas} largura={largura} altura={altura} bead={bead} custos={custos[bead]}

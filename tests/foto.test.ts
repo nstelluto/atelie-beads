@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { CORES, hexParaRgb } from '../src/lib/cores'
 import { fotoParaMolde, type OpcoesFoto } from '../src/lib/foto'
 import type { Pixels } from '../src/lib/imagem'
-import { CARTEIRA_NOVA, gastar } from '../src/lib/pontos'
 
 const op: OpcoesFoto = { largura: 20, maxCores: 8, permitidas: CORES.map((_, i) => i), brilho: 0, contraste: 0, nitidez: 0, suavizar: false, removerFundo: false, tolerancia: 14, estilo: 'fiel', contorno: false, fundo: -1 }
 
@@ -39,15 +38,4 @@ describe('foto em molde', () => {
     expect(new Set(duro.celulas).size).toBe(1)
     expect(new Set(suave.celulas).size).toBe(2)
   })
-})
-
-describe('pontos', () => {
-  it('começa com 4', () => expect(CARTEIRA_NOVA.saldo).toBe(4))
-  it('uma foto nova gasta 1 ponto, a mesma foto não gasta de novo', () => {
-    const um = gastar(CARTEIRA_NOVA, 'cachorro')
-    expect(um.saldo).toBe(3)
-    expect(gastar(um, 'cachorro')).toBe(um)
-  })
-  it('sem saldo, não libera foto nova', () =>
-    expect(() => gastar({ saldo: 0, fotos: [] }, 'gato')).toThrow(/pontos/))
 })

@@ -14,12 +14,11 @@ interface Props {
   celulas: number[]
   bead: Bead
   placaInicial?: number
-  logado: boolean
   fechar: () => void
 }
 
 /** Tela cheia: uma placa e uma cor por vez, marcando o que já foi colocado. */
-export default function Montagem({ largura, altura, celulas, bead, placaInicial = 0, logado, fechar }: Props) {
+export default function Montagem({ largura, altura, celulas, bead, placaInicial = 0, fechar }: Props) {
   const placas = dividirPlacas(largura, altura, celulas, bead)
   const [guardadas, setGuardadas] = useLocal<TMontagem[]>('hama:montagens', [])
   const [feitos, setFeitos] = useState(() => acharMontagem(guardadas, largura, altura, celulas))
@@ -140,7 +139,7 @@ export default function Montagem({ largura, altura, celulas, bead, placaInicial 
       {total.feitos === total.total && (
         <div className="pilha">
           <b>Peça completa! Agora é só passar o ferro.</b>
-          {logado && <BaixaEstoque celulas={celulas} bead={bead} />}
+          <BaixaEstoque celulas={celulas} bead={bead} />
         </div>
       )}
     </div>

@@ -186,9 +186,6 @@ footer { display: grid; gap: 14px; }
 .texto-legal h3 { margin: 6px 0 0; font-size: 17px; color: var(--pur2); }
 
 /* ---------- foto em molde ---------- */
-.saldo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.saldo h2 { margin: 0; }
-.saldo b { font: 700 16px var(--px); background: var(--gold); color: var(--navy); border: 2px solid var(--navy); box-shadow: 3px 3px 0 var(--pink); padding: 4px 12px; }
 .antes-depois { position: relative; max-width: 720px; width: 100%; margin: 0 auto; overflow: hidden; border: 3px solid var(--frame); box-shadow: 6px 6px 0 var(--frame); }
 .antes-depois canvas { display: block; width: 100%; height: auto; }
 .antes-depois canvas + canvas { position: absolute; inset: 0; height: 100%; }

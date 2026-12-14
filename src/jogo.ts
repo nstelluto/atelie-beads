@@ -12,7 +12,7 @@ export const MISSOES: Missao[] = [
   { id: 'nome', titulo: 'Criar um nome personalizado', dica: 'Abra “Criar um nome personalizado” e escreva um nome.', xp: 10 },
   { id: 'foto', titulo: 'Transformar uma foto em molde', dica: 'Abra a aba Foto e envie uma foto de pet ou de pessoa.', xp: 30 },
   { id: 'cartao', titulo: 'Baixar o cartão de venda', dica: 'Abra “Cartão de venda para a cliente” e baixe a imagem.', xp: 20 },
-  { id: 'salvar', titulo: 'Salvar uma peça na sua conta', dica: 'Entre na sua conta e toque em “Salvar peça”.', xp: 30 },
+  { id: 'salvar', titulo: 'Salvar uma peça neste aparelho', dica: 'Dê um nome e toque em “Salvar peça”.', xp: 30 },
 ]
 
 export const XP_POR_NIVEL = 100

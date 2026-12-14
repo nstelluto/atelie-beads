@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CORES, hexParaRgb, limitarCores, maisProxima } from '../src/lib/cores'
 import { gerarMolde, type Opcoes, type Pixels } from '../src/lib/imagem'
 import { CUSTOS_PADRAO, calcularPreco, cm, comSobra } from '../src/lib/preco'
-import { FILTRO_VAZIO, combina, lerEtiquetas, normalizar } from '../src/lib/busca'
+import { lerEtiquetas, normalizar } from '../src/lib/busca'
 
 const todas = CORES.map((_, i) => i)
 const opcoes: Opcoes = { removerFundo: true, tolerancia: 14, maxCores: 30, modo: 'desenho', permitidas: todas }
@@ -54,11 +54,6 @@ describe('preço', () => {
 })
 
 describe('busca', () => {
-  const peca = { busca: normalizar('Coração fofo chaveiro'), bead: '5', cores: ['F25'], maior_cm: 8 }
-  it('ignora acentos e maiúsculas', () => expect(combina(peca, { ...FILTRO_VAZIO, texto: 'CORACAO' })).toBe(true))
-  it('filtra por cor e tamanho', () => {
-    expect(combina(peca, { ...FILTRO_VAZIO, cor: 'F25', maxCm: 10 })).toBe(true)
-    expect(combina(peca, { ...FILTRO_VAZIO, maxCm: 5 })).toBe(false)
-  })
+  it('ignora acentos e maiúsculas', () => expect(normalizar('CORAÇÃO')).toBe('coracao'))
   it('limpa as etiquetas', () => expect(lerEtiquetas(' fruta, ,fruta, chaveiro ')).toEqual(['fruta', 'chaveiro']))
 })
