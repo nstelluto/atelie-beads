@@ -234,3 +234,13 @@ footer { display: grid; gap: 14px; }
 @media (min-width: 821px) { .hud + .loja { margin-left: 0; } nav { margin-left: 8px; } }
 @media (max-width: 380px) { nav button { font-size: 10.5px; } nav { gap: 3px; padding-left: 4px; padding-right: 4px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.exemplos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.exemplos .mut { flex-basis: 100%; }
+.encomenda { border-color: var(--pink); box-shadow: 6px 6px 0 var(--pink); }
+dialog.tutorial { max-width: min(520px, calc(100vw - 32px)); padding: 22px; background: var(--bg2); color: var(--ink); border: 3px solid var(--pur); box-shadow: 8px 8px 0 var(--pink); }
+dialog.tutorial::backdrop { background: rgba(23, 11, 41, .72); }
+dialog.tutorial h2 { margin: 0 0 12px; font: 700 26px var(--px); color: var(--pur); }
+dialog.tutorial ol { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 12px; }
+dialog.tutorial li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; }
+.hero .btn.alt, .abertura .btn.alt { cursor: pointer; font-family: 'Space Mono', monospace; }

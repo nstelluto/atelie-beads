@@ -8,6 +8,7 @@ React + TypeScript + Vite. Sem login, sem cadastro, sem pagamento e sem servidor
 - Minhas peças e Estoque: ficam salvos só neste navegador (se limpar os dados do navegador, somem).
 - Modo montagem, PDF em tamanho real, cartão de venda, nome personalizado.
 - Níveis, XP e missões, guardados neste navegador.
+- Exemplos prontos, passo a passo na primeira visita, imagem do molde para compartilhar e botão **Quero esta peça**, que leva o molde para a conversa da Toca Pixel no Instagram.
 
 Para trocar o nome: `src/config.ts` e o `<title>` do `index.html`.
 
@@ -61,7 +62,10 @@ tests/          testes
 
 ## 3. Publicar
 
-Qualquer hospedagem de site estático serve (GitHub Pages, Vercel, Netlify): comando `npm run build`, pasta de saída `dist`.
+O app usa caminhos relativos (`base: './'` no `vite.config.ts`) e funciona em qualquer endereço.
+O workflow `.github/workflows/deploy.yml` roda os testes, gera o `dist` e publica no GitHub Pages a cada push na `main`.
+**Uma vez só:** no repositório, abra **Settings > Pages** e, em **Source**, escolha **GitHub Actions**.
+O endereço será `https://nstelluto.github.io/atelie-beads/`.
 
 ## Observações
 

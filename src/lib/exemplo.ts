@@ -27,3 +27,92 @@ export function exemplo(): HTMLCanvasElement {
   }
   return c
 }
+
+export interface Mapa { nome: string; linhas: string[]; cores: Record<string, string> }
+
+/** Desenhos pequenos de exemplo: cada letra é uma cor, "." é vazio. */
+export const MAPAS: Record<string, Mapa> = {
+  coracao: {
+    nome: 'Coração',
+    cores: { R: '#C4202F', W: '#FFFFFF' },
+    linhas: [
+      '..RR...RR..',
+      '.RRRR.RRRR.',
+      'RRRWRRRRRRR',
+      'RRWRRRRRRRR',
+      'RRRRRRRRRRR',
+      '.RRRRRRRRR.',
+      '..RRRRRRR..',
+      '...RRRRR...',
+      '....RRR....',
+      '.....R.....',
+    ],
+  },
+  cogumelo: {
+    nome: 'Cogumelo',
+    cores: { R: '#C4202F', W: '#FFFFFF', C: '#F2DDB5' },
+    linhas: [
+      '....RRRR....',
+      '..RRRRRRRR..',
+      '.RRWWRRRRRR.',
+      '.RWWWRRWWRR.',
+      'RRRWRRRWWRRR',
+      'RRRRRRRRRRRR',
+      'RRRRRRRRRRRR',
+      '....CCCC....',
+      '....CCCC....',
+      '....CCCC....',
+    ],
+  },
+  estrela: {
+    nome: 'Estrela',
+    cores: { Y: '#F7D117' },
+    linhas: [
+      '.....Y.....',
+      '.....Y.....',
+      '....YYY....',
+      'YYYYYYYYYYY',
+      '.YYYYYYYYY.',
+      '..YYYYYYY..',
+      '..YYYYYYY..',
+      '.YYYY.YYYY.',
+      '.YYY...YYY.',
+      '.YY.....YY.',
+    ],
+  },
+  gatinho: {
+    nome: 'Gatinho',
+    cores: { K: '#17171A', O: '#F08A24', G: '#5FBF4A', P: '#F08FA0' },
+    linhas: [
+      'KK........KK',
+      'KOK......KOK',
+      'KOOKKKKKKOOK',
+      'KOOOOOOOOOOK',
+      'KOOGOOOOGOOK',
+      'KOOKOOOOKOOK',
+      'KOOOOPPOOOOK',
+      'KOOOOOPOOOOK',
+      '.KOOOOOOOOK.',
+      '..KKKKKKKK..',
+    ],
+  },
+}
+
+export const EXEMPLOS = [
+  { id: 'morango', nome: 'Morango', desenhar: exemplo },
+  ...Object.entries(MAPAS).map(([id, m]) => ({ id, nome: m.nome, desenhar: () => desenharMapa(m) })),
+]
+
+/** Desenha o mapa com um quadradinho por bead, sem espaços, para o app contar a grade. */
+export function desenharMapa(m: Mapa, lado = 30): HTMLCanvasElement {
+  const c = document.createElement('canvas')
+  c.width = m.linhas[0].length * lado
+  c.height = m.linhas.length * lado
+  const x = c.getContext('2d')!
+  m.linhas.forEach((l, j) => [...l].forEach((ch, i) => {
+    if (ch === '.') return
+    x.fillStyle = m.cores[ch]
+    x.fillRect(i * lado, j * lado, lado, lado)
+  }))
+  return c
+}

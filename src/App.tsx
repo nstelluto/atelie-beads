@@ -5,6 +5,7 @@ import tocaLogo from './assets/toca-logo.png?inline'
 import Avisos from './components/Avisos'
 import Hud from './components/Hud'
 import Missao from './components/Missao'
+import Tutorial from './components/Tutorial'
 import { LOJA_NOME, LOJA_URL, NOME_APP } from './config'
 import type { Peca } from './dados/tipos'
 import Calculadora from './paginas/Calculadora'
@@ -27,6 +28,7 @@ const ABAS: Aba[] = ['Calcular', 'Foto', 'Minhas peças', 'Estoque']
 export default function App() {
   const [aba, setAba] = useState<Aba>('Calcular')
   const [aberta, setAberta] = useState<Peca | null>(null)
+  const [ajuda, setAjuda] = useState(0)
 
   const ir = (a: Aba) => { setAba(a); window.scrollTo(0, 0) }
   const abrir = (p: Peca) => { setAberta({ ...p }); ir('Calcular') }
@@ -54,6 +56,7 @@ export default function App() {
           <p>Calcule beads, preço e tamanho da peça, transforme fotos em molde e monte do seu jeito. Grátis, sem cadastro.</p>
           <div className="botoes">
             <a className="btn" href="#missao" onClick={() => { setAba('Calcular'); window.scrollTo({ top: 0 }) }}>Começar a missão</a>
+            <button className="btn alt" onClick={() => setAjuda(n => n + 1)}>Como funciona</button>
             <a className="btn alt" href={LOJA_URL} target="_blank" rel="noopener">Visitar a loja {LOJA_NOME} ↗</a>
           </div>
         </div>
@@ -80,6 +83,7 @@ export default function App() {
       <Rodape />
     </main>
     <Avisos />
+    <Tutorial pedido={ajuda} />
     </>
   )
 }

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Campo from '../components/Campo'
 import CartaoVenda from '../components/CartaoVenda'
+import Compartilhar from '../components/Compartilhar'
+import Encomenda from '../components/Encomenda'
 import Montagem from '../components/Montagem'
 import Placas from '../components/Placas'
 import ListaCores from '../components/ListaCores'
@@ -12,8 +14,8 @@ import { salvar } from '../dados/repositorio'
 import type { Peca } from '../dados/tipos'
 import { lerPixels } from '../lib/pixels'
 import { lerEtiquetas } from '../lib/busca'
-import { CORES } from '../lib/cores'
-import { exemplo } from '../lib/exemplo'
+import { CORES, contarCores } from '../lib/cores'
+import { EXEMPLOS } from '../lib/exemplo'
 import { desfazer, registrar, type Edicao } from '../lib/historico'
 import { gerarMolde, type Molde as TMolde, type Tamanho } from '../lib/imagem'
 import { dividirPlacas } from '../lib/placas'
@@ -24,7 +26,7 @@ import { useLocal } from '../useLocal'
 type Imagem = HTMLImageElement | HTMLCanvasElement
 
 export default function Calculadora({ aberta }: { aberta: Peca | null }) {
-  const [imagem, setImagem] = useState<Imagem | null>(() => exemplo())
+  const [imagem, setImagem] = useState<Imagem | null>(() => EXEMPLOS[0].desenhar())
   const [nomeImagem, setNomeImagem] = useState('Exemplo: um morango. Envie sua imagem para substituir.')
   const [recorte, setRecorte] = useState<Recorte | null>(null)
   const [tamanho, setTamanho] = useState<Tamanho>({ tipo: 'auto' })
@@ -81,22 +83,26 @@ export default function Calculadora({ aberta }: { aberta: Peca | null }) {
   const voltar = useCallback(() => setEdicao(e => (e && e.base === base ? { base: e.base, ...desfazer(e) } : e)), [base])
   const fecharMontagem = useCallback(() => setMontando(null), [])
 
+  function aplicar(img: Imagem, rotulo: string, nomeNovo = '') {
+    setImagem(img)
+    setSalva(null)
+    setRecorte(null)
+    setTamanho({ tipo: 'auto' })
+    setNome(nomeNovo)
+    setEtiquetas('')
+    setFotoOrigem(null)
+    setAviso('')
+    setDestaque(-1)
+    setNomeImagem(rotulo)
+  }
+
   function escolher(arquivo: File) {
     const url = URL.createObjectURL(arquivo)
     const img = new Image()
     img.onload = () => {
       URL.revokeObjectURL(url)
-      setImagem(img)
+      aplicar(img, `Sua imagem: ${arquivo.name}`)
       ganhar('imagem')
-      setSalva(null)
-      setRecorte(null)
-      setTamanho({ tipo: 'auto' })
-      setNome('')
-      setEtiquetas('')
-      setFotoOrigem(null)
-      setAviso('')
-      setDestaque(-1)
-      setNomeImagem(`Sua imagem: ${arquivo.name}`)
     }
     img.onerror = () => setNomeImagem('Não consegui abrir esse arquivo. Tente PNG ou JPG.')
     img.src = url
@@ -135,6 +141,10 @@ export default function Calculadora({ aberta }: { aberta: Peca | null }) {
         <section className="card pilha controles">
           <h2 className="h2-num"><b className="num">1</b>Sua imagem</h2>
           <UploadImagem imagem={imagem} recorte={recorte} aoEscolher={escolher} aoRecortar={r => { setRecorte(r); setTamanho({ tipo: 'auto' }) }} />
+          <div className="exemplos" role="group" aria-label="Exemplos prontos">
+            <span className="mut">Ou teste com um exemplo:</span>
+            {EXEMPLOS.map(e => <button key={e.id} onClick={() => aplicar(e.desenhar(), `Exemplo: ${e.nome}. Envie sua imagem para substituir.`, e.nome)}>{e.nome}</button>)}
+          </div>
           <div className="linha">
             {(['2.6', '5'] as const).map(b => <button key={b} aria-pressed={bead === b} onClick={() => { setBead(b); ganhar('tamanho') }}>{b === '5' ? 'Midi 5 mm' : 'Mini 2,6 mm'}</button>)}
           </div>
@@ -199,10 +209,13 @@ export default function Calculadora({ aberta }: { aberta: Peca | null }) {
             <button disabled={guardando} onClick={() => void guardar()}>{guardando ? 'Salvando…' : 'Salvar peça'}</button>
             <span className="mut" role="status">{aviso}</span>
           </div>
+          {total > 0 && base && <div className="linha"><Compartilhar molde={{ largura, altura, celulas }} bead={bead} nome={nome} /></div>}
         </section>
       </div>
 
       {placas.length > 1 && <Placas placas={placas} montar={n => { setMontando(n); ganhar('montar') }} />}
+
+      {base && total > 0 && <Encomenda dados={{ nome, largura, altura, bead, total, cores: contarCores(celulas).length, preco }} />}
 
       {base && total > 0 && <CartaoVenda molde={{ largura, altura, celulas }} bead={bead} nome={nome} preco={preco} />}
 

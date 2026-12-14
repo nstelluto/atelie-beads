@@ -50,3 +50,39 @@ export function desenharCartao(c: HTMLCanvasElement, m: Pick<Molde, 'largura' | 
   x.font = `30px ${FONTE_TEXTO}`
   x.fillText(d.contato, 540, 1290, 960)
 }
+
+/** Imagem quadrada 1080 × 1080 para postar: o molde e a marca. */
+export function desenharPostagem(c: HTMLCanvasElement, m: Pick<Molde, 'largura' | 'altura' | 'celulas'>, nome: string, tamanho: string) {
+  c.width = 1080
+  c.height = 1080
+  const x = c.getContext('2d')!
+  x.fillStyle = '#ebe3f6'
+  x.fillRect(0, 0, 1080, 1080)
+  x.fillStyle = '#5a189a'
+  x.fillRect(66, 66, 960, 780)
+  x.fillStyle = '#fff'
+  x.fillRect(50, 50, 960, 780)
+  x.strokeStyle = '#5a189a'
+  x.lineWidth = 8
+  x.strokeRect(54, 54, 952, 772)
+  const s = Math.min(840 / m.largura, 700 / m.altura)
+  const x0 = 530 - (m.largura * s) / 2, y0 = 440 - (m.altura * s) / 2
+  m.celulas.forEach((v, i) => {
+    if (v < 0) return
+    x.strokeStyle = CORES[v].hex
+    x.lineWidth = s * 0.34
+    x.beginPath()
+    x.arc(x0 + (i % m.largura) * s + s / 2, y0 + Math.floor(i / m.largura) * s + s / 2, s * 0.3, 0, 7)
+    x.stroke()
+  })
+  x.textAlign = 'center'
+  x.fillStyle = '#2a0d4a'
+  x.font = `700 58px ${FONTE_PX}`
+  x.fillText(nome, 540, 920, 960)
+  x.fillStyle = '#5b4a72'
+  x.font = `28px ${FONTE_TEXTO}`
+  x.fillText(tamanho, 540, 965, 960)
+  x.fillStyle = '#5a189a'
+  x.font = `700 32px ${FONTE_PX}`
+  x.fillText('Molde feito no Ateliê de Beads · Toca Pixel', 540, 1030, 960)
+}
