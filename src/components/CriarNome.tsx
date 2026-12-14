@@ -1,3 +1,4 @@
+import { ganhar } from '../jogo'
 import { useRef, useState } from 'react'
 import type { Peca } from '../dados/tipos'
 import { CORES, distancia, hexParaRgb, lab } from '../lib/cores'
@@ -43,6 +44,7 @@ export default function CriarNome({ abrir }: { abrir: (p: Peca) => void }) {
             </svg>
             <p className="mut">{molde.largura} × {molde.altura} beads · {numero(molde.largura * 0.5)} × {numero(molde.altura * 0.5)} cm no Midi 5 mm · {numero(molde.largura * 0.26)} × {numero(molde.altura * 0.26)} cm no Mini 2,6 mm</p>
             <button className="pri" onClick={() => {
+              ganhar('nome')
               if (caixa.current) caixa.current.open = false
               abrir({ id: '', nome: texto.trim(), bead: '5', largura: molde.largura, altura: molde.altura, celulas: molde.celulas, total: molde.celulas.filter(v => v >= 0).length, preco: 0 })
             }}>Ver cores, preço e montagem</button>

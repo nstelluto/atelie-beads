@@ -34,7 +34,7 @@ export default function UploadImagem({ imagem, recorte, aoEscolher, aoRecortar }
     const x = c.getContext('2d')!
     x.drawImage(imagem, 0, 0, c.width, c.height)
     const r = caixa ?? recorte
-    if (r) { x.strokeStyle = '#5b47e0'; x.lineWidth = 3; x.strokeRect(r.x * k, r.y * k, r.w * k, r.h * k) }
+    if (r) { x.strokeStyle = '#ef476f'; x.lineWidth = 3; x.strokeRect(r.x * k, r.y * k, r.w * k, r.h * k) }
   }, [imagem, recorte, caixa])
 
   const ponto = (e: PointerEvent): [number, number] => {

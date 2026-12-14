@@ -18,6 +18,7 @@ import { desfazer, registrar, type Edicao } from '../lib/historico'
 import { gerarMolde, type Molde as TMolde, type Tamanho } from '../lib/imagem'
 import { dividirPlacas } from '../lib/placas'
 import { CUSTOS_PADRAO, calcularPreco, cm, numero, reais, type Bead } from '../lib/preco'
+import { ganhar } from '../jogo'
 import { useLocal } from '../useLocal'
 
 type Imagem = HTMLImageElement | HTMLCanvasElement
@@ -97,6 +98,7 @@ export default function Calculadora({ aberta, logado, pedirLogin }: { aberta: Pe
     img.onload = () => {
       URL.revokeObjectURL(url)
       setImagem(img)
+      ganhar('imagem')
       setSalva(null)
       setRecorte(null)
       setTamanho({ tipo: 'auto' })
@@ -130,6 +132,7 @@ export default function Calculadora({ aberta, logado, pedirLogin }: { aberta: Pe
         preco: Math.round(preco * 100) / 100, etiquetas: lerEtiquetas(etiquetas), imagem: nova,
       })
       setAviso('Peça salva em “Minhas peças”.')
+      ganhar('salvar')
     } catch (e) {
       if (nova) await apagarImagem(nova).catch(() => {})
       setAviso(e instanceof Error ? e.message : 'Não foi possível salvar.')
@@ -140,15 +143,16 @@ export default function Calculadora({ aberta, logado, pedirLogin }: { aberta: Pe
 
   const largura = base?.largura ?? 16, altura = base?.altura ?? 16
   const placas = dividirPlacas(largura, altura, celulas, bead)
-  const redimensionar = (t: Tamanho) => { setTamanho(t); setDestaque(-1) }
+  const redimensionar = (t: Tamanho) => { setTamanho(t); setDestaque(-1); ganhar('tamanho') }
 
   return (
     <div className="pilha">
       <div className="topo">
         <section className="card pilha controles">
+          <h2 className="h2-num"><b className="num">1</b>Sua imagem</h2>
           <UploadImagem imagem={imagem} recorte={recorte} aoEscolher={escolher} aoRecortar={r => { setRecorte(r); setTamanho({ tipo: 'auto' }) }} />
           <div className="linha">
-            {(['2.6', '5'] as const).map(b => <button key={b} aria-pressed={bead === b} onClick={() => setBead(b)}>{b === '5' ? 'Midi 5 mm' : 'Mini 2,6 mm'}</button>)}
+            {(['2.6', '5'] as const).map(b => <button key={b} aria-pressed={bead === b} onClick={() => { setBead(b); ganhar('tamanho') }}>{b === '5' ? 'Midi 5 mm' : 'Mini 2,6 mm'}</button>)}
           </div>
           {!salva && (
             <>
@@ -193,6 +197,7 @@ export default function Calculadora({ aberta, logado, pedirLogin }: { aberta: Pe
         </section>
 
         <section className="card pilha">
+          <h2 className="h2-num"><b className="num">2</b>Seu molde</h2>
           <p className="mut">{nomeImagem}</p>
           <div className="resumo">
             <div><span>Tamanho</span><b>{numero(cm(largura, bead))} × {numero(cm(altura, bead))} cm</b></div>
@@ -203,7 +208,7 @@ export default function Calculadora({ aberta, logado, pedirLogin }: { aberta: Pe
           {base && <Molde largura={base.largura} altura={base.altura} celulas={celulas} bead={bead} destaque={destaque}
             aoEditar={(k, cor, mesmoTraco) => mudarCelulas(c => c.map((v, i) => (i === k ? cor : v)), mesmoTraco)}
             podeDesfazer={edicao?.base === base && edicao.passado.length > 0} aoDesfazer={voltar} />}
-          {total > 0 && <button className="pri montar" onClick={() => setMontando(0)}>Modo montagem</button>}
+          {total > 0 && <button className="pri montar" onClick={() => { setMontando(0); ganhar('montar') }}>Modo montagem</button>}
           {!logado && <button onClick={pedirLogin}>Entre ou cadastre-se para salvar esta peça</button>}
           {logado && (
             <div className="linha">
@@ -216,7 +221,7 @@ export default function Calculadora({ aberta, logado, pedirLogin }: { aberta: Pe
         </section>
       </div>
 
-      {placas.length > 1 && <Placas placas={placas} montar={setMontando} />}
+      {placas.length > 1 && <Placas placas={placas} montar={n => { setMontando(n); ganhar('montar') }} />}
 
       {base && total > 0 && <CartaoVenda molde={{ largura, altura, celulas }} bead={bead} nome={nome} preco={preco} />}
 

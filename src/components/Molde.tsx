@@ -3,6 +3,7 @@ import { baixar, paraPNG } from '../lib/baixar'
 import { CORES, contarCores, rotulo } from '../lib/cores'
 import { MARGEM, desenharMolde, folhaPNG } from '../lib/desenho'
 import { gerarPDF } from '../lib/pdf'
+import { ganhar } from '../jogo'
 import type { Bead } from '../lib/preco'
 
 interface Props {
@@ -82,8 +83,8 @@ export default function Molde({ largura, altura, celulas, bead, destaque, aoEdit
   }, [aoDesfazer])
 
   const pinos = passo ?? Number(bead)
-  const salvarPNG = () => void paraPNG(folhaPNG({ largura, altura, celulas }, bead)).then(blob => baixar('molde-beads.png', blob)).then(m => m && setInfo(m))
-  const salvarPDF = () => void baixar('molde-tamanho-real.pdf', new Blob([gerarPDF({ largura, altura, celulas }, bead, pinos)], { type: 'application/pdf' })).then(m => m && setInfo(m))
+  const salvarPNG = () => { ganhar('baixar'); void paraPNG(folhaPNG({ largura, altura, celulas }, bead)).then(blob => baixar('molde-beads.png', blob)).then(m => m && setInfo(m)) }
+  const salvarPDF = () => { ganhar('baixar'); void baixar('molde-tamanho-real.pdf', new Blob([gerarPDF({ largura, altura, celulas }, bead, pinos)], { type: 'application/pdf' })).then(m => m && setInfo(m)) }
 
   const opcao = (i: number) => <option key={i} value={i}>{rotulo(i)}</option>
 

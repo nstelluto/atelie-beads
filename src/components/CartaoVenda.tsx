@@ -1,3 +1,4 @@
+import { ganhar } from '../jogo'
 import { useEffect, useRef, useState } from 'react'
 import { baixar, paraPNG } from '../lib/baixar'
 import { desenharCartao } from '../lib/cartao'
@@ -46,7 +47,7 @@ export default function CartaoVenda({ molde, bead, nome, preco }: Props) {
           <label>Seu contato<input value={contato} placeholder="@seuperfil ou WhatsApp" onChange={e => setContato(e.target.value)} /></label>
           <label>Foto da peça pronta (opcional)<input type="file" accept="image/*" onChange={e => escolher(e.target.files?.[0])} /></label>
           {foto && <button onClick={() => setFoto(null)}>Usar o desenho no lugar da foto</button>}
-          <button className="pri" onClick={() => void paraPNG(tela.current!).then(b => baixar('cartao-de-venda.png', b)).then(setAviso)}>Baixar cartão</button>
+          <button className="pri" onClick={() => { ganhar('cartao'); void paraPNG(tela.current!).then(b => baixar('cartao-de-venda.png', b)).then(setAviso) }}>Baixar cartão</button>
           <span className="mut" role="status">{aviso}</span>
         </div>
         <canvas ref={tela} aria-label="Prévia do cartão de venda" />

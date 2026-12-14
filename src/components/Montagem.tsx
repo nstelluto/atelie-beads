@@ -6,6 +6,7 @@ import type { Bead } from '../lib/preco'
 import { useLocal } from '../useLocal'
 import BaixaEstoque from './BaixaEstoque'
 import BotaoConfirmar from './BotaoConfirmar'
+import { ganhar } from '../jogo'
 
 interface Props {
   largura: number
@@ -49,6 +50,8 @@ export default function Montagem({ largura, altura, celulas, bead, placaInicial 
     document.body.style.overflow = 'hidden'
     return () => { void trava?.release(); window.removeEventListener('keydown', tecla); document.body.style.overflow = '' }
   }, [fechar])
+
+  useEffect(() => { if (total.total > 0 && total.feitos === total.total) ganhar('montagem-fim') }, [total.feitos, total.total])
 
   useEffect(() => {
     const el = area.current

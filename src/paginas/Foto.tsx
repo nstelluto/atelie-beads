@@ -1,3 +1,4 @@
+import { ganhar } from '../jogo'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Campo from '../components/Campo'
 import UploadImagem, { type Recorte } from '../components/UploadImagem'
@@ -220,6 +221,7 @@ export default function Foto({ abrir, teste }: { abrir: (p: Peca) => void; teste
       fotoParaMolde(pixels, opcoes) // se der erro aqui, nenhum ponto é gasto
       setSaldo(await usarPonto(codigo))
       setLiberada(true)
+      ganhar('foto')
       // no celular o resultado fica abaixo dos ajustes: leva até ele
       if (window.matchMedia('(max-width: 820px)').matches) setTimeout(() => resultado.current?.scrollIntoView({ behavior: 'smooth' }), 50)
     } catch (e) { mensagem(e) } finally { setGerando(false) }

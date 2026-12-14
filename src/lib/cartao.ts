@@ -1,6 +1,9 @@
 import { CORES } from './cores'
 import type { Molde } from './imagem'
 
+const FONTE_PX = '"Pixelify Sans", "Space Mono", ui-monospace, monospace'
+const FONTE_TEXTO = '"Space Mono", ui-monospace, monospace'
+
 export interface DadosCartao { nome: string; tamanho: string; preco: string; contato: string; foto: HTMLImageElement | null }
 
 /** Cartão 1080 × 1350 (formato de post) para mandar à cliente. */
@@ -8,12 +11,16 @@ export function desenharCartao(c: HTMLCanvasElement, m: Pick<Molde, 'largura' | 
   c.width = 1080
   c.height = 1350
   const x = c.getContext('2d')!
-  x.fillStyle = '#f3f1ff'
+  x.fillStyle = '#ebe3f6'
   x.fillRect(0, 0, 1080, 1350)
+  // moldura de pixel: sombra dura roxa, painel branco e borda roxa
+  x.fillStyle = '#5a189a'
+  x.fillRect(76, 76, 960, 860)
   x.fillStyle = '#fff'
-  x.beginPath()
-  x.roundRect(60, 60, 960, 860, 48)
-  x.fill()
+  x.fillRect(60, 60, 960, 860)
+  x.strokeStyle = '#5a189a'
+  x.lineWidth = 8
+  x.strokeRect(64, 64, 952, 852)
   if (d.foto) {
     const k = Math.min(880 / d.foto.width, 780 / d.foto.height)
     x.drawImage(d.foto, 540 - (d.foto.width * k) / 2, 490 - (d.foto.height * k) / 2, d.foto.width * k, d.foto.height * k)
@@ -30,16 +37,16 @@ export function desenharCartao(c: HTMLCanvasElement, m: Pick<Molde, 'largura' | 
     })
   }
   x.textAlign = 'center'
-  x.fillStyle = '#201a47'
-  x.font = '600 68px Fredoka, system-ui, sans-serif'
+  x.fillStyle = '#2a0d4a'
+  x.font = `700 68px ${FONTE_PX}`
   x.fillText(d.nome, 540, 1030, 960)
-  x.fillStyle = '#6b668f'
-  x.font = '36px "Nunito Sans", system-ui, sans-serif'
+  x.fillStyle = '#5b4a72'
+  x.font = `32px ${FONTE_TEXTO}`
   x.fillText(d.tamanho, 540, 1095, 960)
-  x.fillStyle = '#5b47e0'
-  x.font = '600 90px Fredoka, system-ui, sans-serif'
+  x.fillStyle = '#5a189a'
+  x.font = `700 90px ${FONTE_PX}`
   x.fillText(d.preco, 540, 1210, 960)
-  x.fillStyle = '#201a47'
-  x.font = '34px "Nunito Sans", system-ui, sans-serif'
+  x.fillStyle = '#2a0d4a'
+  x.font = `30px ${FONTE_TEXTO}`
   x.fillText(d.contato, 540, 1290, 960)
 }

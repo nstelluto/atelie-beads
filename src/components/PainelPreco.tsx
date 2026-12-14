@@ -30,7 +30,7 @@ export default function PainelPreco({ celulas, largura, altura, bead, custos, ao
   return (
     <div className="duas">
       <section className="card">
-        <h2>Custos e preço</h2>
+        <h2 className="h2-num"><b className="num">4</b>Custos e preço</h2>
         <p className="mut">Os valores iniciais são exemplos. Troque pelos seus.</p>
         <div className="g2">
           {CAMPOS.map(([k, nome]) => <Campo key={k} rotulo={nome} valor={custos[k]} passo={0.1} aoMudar={v => aoMudarCustos({ ...custos, [k]: v })} />)}

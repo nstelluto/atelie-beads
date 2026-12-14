@@ -44,7 +44,7 @@ function Tabela({ celulas, lidas, bead, pecas, custos, destaque, aoDestacar, aoT
 
   return (
     <section className="card">
-      <h2>Cores e lista de compras</h2>
+      <h2 className="h2-num"><b className="num">3</b>Cores e lista de compras</h2>
       <p className="mut">Toque numa cor para destacar. Se uma saiu errada, escolha outra em “Trocar por”.</p>
       <div className="rolagem">
         <table className="cores">

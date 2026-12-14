@@ -6,3 +6,7 @@ export const NOME_APP = 'Ateliê de Beads'
  * Só vale na demonstração (sem Supabase). Antes de lançar, mude para false.
  */
 export const FOTO_SEM_LOGIN = true
+
+/** Loja da Toca Pixel: aparece no topo e na abertura do app. */
+export const LOJA_URL = 'https://nstelluto.github.io/toca-pixel/'
+export const LOJA_NOME = 'Toca Pixel'
